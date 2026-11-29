@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>styleliquid</title>
+<style>
+:root{color-scheme:dark;--tx:#fff;--mu:rgba(255,255,255,.62);--gl:rgba(255,255,255,.12);--gb:rgba(255,255,255,.28);--ac:#7df9ff;--bg:#070b1a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+.blobs{position:fixed;inset:0;z-index:0;overflow:hidden}
+.blobs i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75;animation:fl 18s ease-in-out infinite alternate}
+.blobs i:nth-child(1){width:320px;height:320px;background:#6a5cff;top:-80px;left:-60px}
+.blobs i:nth-child(2){width:280px;height:280px;background:#00d4ff;top:35%;right:-90px;animation-delay:-6s}
+.blobs i:nth-child(3){width:300px;height:300px;background:#ff4fd8;bottom:-80px;left:10%;animation-delay:-11s}
+@keyframes fl{to{transform:translate(50px,-70px) scale(1.25)}}
+.glass{background:var(--gl);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--gb);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.28)}
+#app{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:18px 16px 190px}
+h1{margin:0;font-size:26px;letter-spacing:-.5px;font-weight:700}
+h1 span{background:linear-gradient(90deg,#7df9ff,#c9a7ff,#ff9ae8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mu);font-size:14px;margin:2px 0 14px}
+.search{display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:22px;margin-bottom:12px}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--tx);font-size:16px}
+.search input::placeholder{color:var(--mu)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:99px;font-size:13px;color:var(--tx);cursor:pointer;font-family:inherit}
+.chip.on{background:rgba(125,249,255,.28);border-color:var(--ac)}
+.row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:20px;margin-bottom:10px;cursor:pointer}
+.row.on{border-color:var(--ac)}
+.cv{background-size:cover!important;background-position:center!important;flex:none;width:52px;height:52px;border-radius:14px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.cv::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 15%,rgba(255,255,255,.65),transparent 50%)}
+.inf{flex:1;min-width:0}
+.inf b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inf small{color:var(--mu);font-size:12.5px}
+.ib{background:none;border:0;color:var(--tx);font-size:22px;cursor:pointer;padding:6px;line-height:1}
+.ib.f{color:#ff6b9d}
+.empty{text-align:center;color:var(--mu);padding:40px 0}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px));max-width:640px;margin:0 auto}
+#mini{display:none;align-items:center;gap:12px;padding:8px 10px;border-radius:22px;margin-bottom:8px;cursor:pointer;position:relative;overflow:hidden}
+#mini .pg{position:absolute;left:0;bottom:0;height:3px;background:var(--ac);width:0}
+.nav{display:flex;border-radius:26px;padding:6px}
+.nav button{flex:1;background:none;border:0;color:var(--mu);padding:10px;border-radius:20px;font-size:13px;cursor:pointer;font-family:inherit}
+.nav button.on{color:var(--tx);background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+#full{position:fixed;inset:0;z-index:10;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.3,1);padding:calc(16px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;background:rgba(8,10,28,.55);backdrop-filter:blur(40px) saturate(160%);-webkit-backdrop-filter:blur(40px) saturate(160%);overflow-y:auto}
+#full.open{transform:none}
+.big{background-size:cover!important;background-position:center!important;width:min(76vw,320px);aspect-ratio:1;border-radius:34px;margin:18px 0 22px;position:relative;overflow:hidden;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 24px 60px rgba(0,0,0,.5);transition:transform .5s}
+.big::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 15%,rgba(255,255,255,.7),transparent 55%)}
+.big.pl{transform:scale(1.04)}
+#ft{font-size:22px;font-weight:700;text-align:center}
+#fa{color:var(--mu);margin:4px 0 18px}
+.bar{width:100%;max-width:420px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--ac) var(--p,0%),rgba(255,255,255,.22) var(--p,0%));outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff}
+.tm{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;margin-top:6px}
+.ctl{display:flex;align-items:center;justify-content:center;gap:18px;margin:20px 0}
+.ctl .ib{font-size:26px}
+.ctl .ib.on{color:var(--ac)}
+.pp{width:72px;height:72px;border-radius:50%;font-size:30px;display:grid;place-items:center;color:#fff;cursor:pointer;padding:0}
+.vol{display:flex;align-items:center;gap:10px;width:100%;max-width:420px}
+</style></head><body>
+<div class="blobs"><i></i><i></i><i></i></div>
+<div id="app">
+  <h1><span>styleliquid</span></h1>
+  <div class="sub" id="hi">Dengarkan musik tanpa batas</div>
+  <label class="search glass">🔍<input id="q" placeholder="Cari lagu, artis, genre…" autocomplete="off"></label>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</div>
+<div id="dock">
+  <div id="mini" class="glass"><div class="cv" id="mc"></div><div class="inf"><b id="mt"></b><small id="ma"></small></div><button class="ib" id="mp">▶</button><button class="ib" id="mn">⏭</button><div class="pg" id="mg"></div></div>
+  <div class="nav glass"><button class="on" data-t="all">🏠 Beranda</button><button data-t="fav">♥ Favorit</button></div>
+</div>
+<div id="full">
+  <button class="ib" id="close" style="align-self:flex-start;font-size:28px">⌄</button>
+  <div class="big" id="bc"></div>
+  <div id="ft"></div><div id="fa"></div>
+  <div class="bar"><input type="range" id="sk" min="0" max="1000" value="0"><div class="tm"><span id="tc">0:00</span><span id="td">0:00</span></div></div>
+  <div class="ctl"><button class="ib" id="sh">🔀</button><button class="ib" id="pv">⏮</button><button class="glass pp" id="pp">▶</button><button class="ib" id="nx">⏭</button><button class="ib" id="rp">🔁</button></div>
+  <div class="vol"><span>🔈</span><input type="range" id="vl" min="0" max="100" value="80"><button class="ib f" id="fv">♡</button></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const au=new Audio();au.preload="auto";
+let T=[],Q=[],cur=null,playing=false,shuf=false,rep=false,tab="all",favs=[],term="Top Hits",tm;
+try{favs=JSON.parse(localStorage.getItem("sl_f")||"[]")}catch(e){}
+const isF=id=>favs.some(f=>f.id===id);
+const saveF=()=>{try{localStorage.setItem("sl_f",JSON.stringify(favs))}catch(e){}};
+const fmt=s=>{s=Math.max(0,s|0);return(s/60|0)+":"+String(s%60).padStart(2,"0")};
+const bg=t=>`url("${t.img}") center/cover`;
+const h=new Date().getHours();$("#hi").textContent=(h<11?"Selamat pagi":h<15?"Selamat siang":h<19?"Selamat sore":"Selamat malam")+" · jutaan lagu dari server iTunes";
+const gs=["Top Hits","Indonesia","Pop","Rock","Hip Hop","Jazz","Lo-fi","EDM","K-Pop","Dangdut","Acoustic","R&B"];
+$("#chips").innerHTML=gs.map((g,i)=>`<button class="chip glass ${i?"":"on"}">${g}</button>`).join("");
+$("#chips").onclick=e=>{const c=e.target.closest(".chip");if(!c)return;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c));$("#q").value="";go(c.textContent)};
+$("#q").oninput=e=>{clearTimeout(tm);const v=e.target.value.trim();document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));if(v.length>1)tm=setTimeout(()=>go(v),450)};
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on",x===b));render()});
+async function go(q){term=q;tab="all";document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on",x.dataset.t==="all"));$("#list").innerHTML='<div class="empty">Memuat lagu…</div>';
+  try{const r=await fetch("https://itunes.apple.com/search?media=music&entity=song&limit=200&country=ID&term="+encodeURIComponent(q));const j=await r.json();const seen=new Set();
+    T=j.results.filter(x=>x.previewUrl&&!seen.has(x.trackId)&&seen.add(x.trackId)).map(x=>({id:x.trackId,t:x.trackName,a:x.artistName,g:x.primaryGenreName,img:x.artworkUrl100.replace("100x100","400x400"),src:x.previewUrl}));render()}
+  catch(e){T=[];$("#list").innerHTML='<div class="empty">Gagal terhubung ke server. Buka file ini langsung di browser dan periksa internet Anda.</div>'}}
+const vis=()=>tab==="fav"?favs:T;
+function render(){const v=vis();$("#list").innerHTML=v.length?v.map(t=>`<div class="row glass ${cur&&t.id===cur.id?"on":""}" data-i="${t.id}"><div class="cv" style="background:${bg(t)}"></div><div class="inf"><b>${esc(t.t)}</b><small>${esc(t.a)} · ${esc(t.g)}</small></div><button class="ib f" data-f="${t.id}">${isF(t.id)?"♥":"♡"}</button></div>`).join(""):`<div class="empty">${tab==="fav"?"Belum ada lagu favorit":"Lagu tidak ditemukan"}</div>`}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("#list").onclick=e=>{const f=e.target.closest("[data-f]");if(f){const t=vis().find(x=>x.id==f.dataset.f);if(t)tog(t);return}const r=e.target.closest(".row");if(r){Q=vis().slice();load(Q.find(x=>x.id==r.dataset.i))}};
+function tog(t){isF(t.id)?favs=favs.filter(f=>f.id!==t.id):favs.push(t);saveF();render();upd()}
+function load(t){if(!t)return;cur=t;au.src=t.src;au.play().catch(()=>{});playing=true;upd();render()}
+function toggle(){if(!cur)return;if(playing){au.pause();playing=false}else{au.play();playing=true}upd()}
+function next(){if(!cur||!Q.length)return;let i=Q.findIndex(x=>x.id===cur.id);i=shuf?Math.floor(Math.random()*Q.length):(i+1)%Q.length;load(Q[i])}
+function prev(){if(!cur)return;if(au.currentTime>4){au.currentTime=0;return}let i=Q.findIndex(x=>x.id===cur.id);load(Q[(i-1+Q.length)%Q.length])}
+au.onended=()=>rep?load(cur):next();
+function upd(){const t=cur;$("#mini").style.display=t?"flex":"none";if(!t)return;
+  $("#mc").style.background=$("#bc").style.background=bg(t);
+  $("#mt").textContent=$("#ft").textContent=t.t;$("#ma").textContent=$("#fa").textContent=t.a+" · "+t.g;
+  $("#mp").textContent=$("#pp").textContent=playing?"⏸":"▶";$("#bc").classList.toggle("pl",playing);$("#fv").textContent=isF(t.id)?"♥":"♡"}
+setInterval(()=>{if(!cur||!au.duration)return;const r=au.currentTime/au.duration;$("#mg").style.width=r*100+"%";$("#tc").textContent=fmt(au.currentTime);$("#td").textContent=fmt(au.duration);
+  if(!$("#sk").matches(":active")){$("#sk").value=r*1000;$("#sk").style.setProperty("--p",r*100+"%")}},250);
+$("#sk").oninput=e=>{if(au.duration){au.currentTime=e.target.value/1000*au.duration;e.target.style.setProperty("--p",e.target.value/10+"%")}};
+au.volume=.8;$("#vl").style.setProperty("--p","80%");
+$("#vl").oninput=e=>{e.target.style.setProperty("--p",e.target.value+"%");au.volume=e.target.value/100};
+$("#mini").onclick=e=>{if(e.target.closest(".ib"))return;$("#full").classList.add("open")};
+$("#mp").onclick=toggle;$("#mn").onclick=next;$("#pp").onclick=toggle;$("#nx").onclick=next;$("#pv").onclick=prev;
+$("#close").onclick=()=>$("#full").classList.remove("open");
+$("#sh").onclick=e=>{shuf=!shuf;e.currentTarget.classList.toggle("on",shuf)};
+$("#rp").onclick=e=>{rep=!rep;e.currentTarget.classList.toggle("on",rep)};
+$("#fv").onclick=()=>{if(cur)tog(cur)};
+go(term);
+</script></body></html>
