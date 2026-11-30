@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chappie · Unit Robotik 3D</title>
+<style>
+:root{--cy:#8fe6ff;--tx:#f4fbff;--mut:#b9d3e3;--or:#ffb347;box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#060914;color:var(--tx);font:14px/1.4 Roboto,system-ui,sans-serif;overflow:hidden}
+#app{position:relative;height:100%;max-width:560px;margin:0 auto}
+#stage{position:absolute;inset:0;background:radial-gradient(60% 40% at 18% 18%,#7a3cff99,transparent),radial-gradient(50% 40% at 88% 30%,#00c6ff88,transparent),radial-gradient(60% 40% at 50% 80%,#ff7a3a77,transparent),#060914}
+canvas{width:100%;height:100%;display:block}
+#panel,.rb,#tabs button,.grid button,.sk button,.m,#inp,.cw,#fps span,.hb,.zm,.pill{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.05));backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.1),0 10px 32px rgba(0,0,0,.35);color:var(--tx)}
+.hud{position:absolute;left:16px;top:14px;font-weight:800;letter-spacing:2px;font-size:20px;text-shadow:0 2px 12px #0008}
+.hud small{display:block;font-size:10px;color:var(--cy);letter-spacing:3px}
+#fps{position:absolute;right:14px;top:14px;text-align:center;font-size:12px;font-weight:700}
+#fps span{display:block;padding:3px 14px;border-radius:16px}
+#bar{height:8px;margin-top:7px;border-radius:5px;background:#fff2;overflow:hidden}
+#bar i{display:block;height:100%;width:85%;background:linear-gradient(90deg,var(--or),#ffe27a)}
+#state{position:absolute;top:72px;left:0;right:0;text-align:center;font-weight:800;letter-spacing:3px;font-size:13px;text-shadow:0 0 10px var(--cy)}
+#side{position:absolute;right:12px;top:96px;display:flex;flex-direction:column;gap:11px}
+.rb{width:46px;height:46px;border-radius:50%;font-size:18px}
+.rb.on{background:linear-gradient(135deg,rgba(143,230,255,.7),rgba(143,230,255,.25));box-shadow:0 0 18px #8fe6ff88,inset 0 1.5px 0 #fff9}
+#panel{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:min(40vh,330px);border-radius:32px;display:flex;flex-direction:column;padding:12px;overflow:hidden}
+#panel::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.3),transparent 28%,transparent 72%,rgba(255,255,255,.12));pointer-events:none}
+#tabs{display:flex;gap:7px;position:relative}
+#tabs button{flex:1;padding:9px 2px;border-radius:18px;font-weight:700;font-size:11px;letter-spacing:1px;box-shadow:none}
+#tabs button.on{background:linear-gradient(135deg,rgba(255,255,255,.6),rgba(255,255,255,.2));color:#04121c;box-shadow:0 0 14px #fff6,inset 0 1.5px 0 #fff}
+.pane{display:none;flex:1;min-height:0;margin-top:9px;position:relative}
+.pane.on{display:flex;flex-direction:column}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:auto}
+.grid button{padding:14px 4px;border-radius:20px;font-weight:700}
+.grid button:active,.grid button.on{background:rgba(255,255,255,.5);color:#04121c}
+.sk{display:flex;gap:12px;flex-wrap:wrap}.sk button{width:62px;height:62px;border-radius:50%}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
+.m{max-width:82%;padding:8px 13px;border-radius:20px;box-shadow:inset 0 1px 0 #fff6}
+.m b{display:block;font-size:10px;color:var(--or);letter-spacing:1px}
+.m.u{align-self:flex-end;background:linear-gradient(135deg,rgba(40,150,255,.7),rgba(40,150,255,.3))}
+.m.n{align-self:center;font-size:11px;color:var(--mut);border:0;background:none;box-shadow:none;backdrop-filter:none}
+#row{display:flex;gap:8px;margin-top:6px;position:relative}
+#inp{flex:1;padding:11px 16px;border-radius:24px;font-size:15px;outline:0}
+#inp::placeholder{color:#d6e8f3aa}
+#go{width:46px;border-radius:50%;border:1px solid #fff8;background:linear-gradient(135deg,#fff,#8fe6ff);color:#04121c;font-size:18px;font-weight:800;box-shadow:0 0 16px #8fe6ff88}
+#cam{position:absolute;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:5;padding:14px;backdrop-filter:blur(6px)}
+#cam.on{display:flex}
+.cw{width:100%;max-width:420px;border-radius:34px;padding:12px}
+.ch{display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:1px;margin:0 4px 8px}
+.ch button{width:32px;height:32px;border-radius:50%;border:1px solid #fff6;background:#fff3;color:#fff}
+.vf{position:relative;aspect-ratio:3/4;background:#000;border:1px solid #fff5;border-radius:24px;overflow:hidden}
+video{width:100%;height:100%;object-fit:cover;transform-origin:center}
+.ov{position:absolute;inset:0;font-size:12px;font-weight:800;pointer-events:none}
+.ov>*{position:absolute}
+.pill{padding:1px 9px;border-radius:9px;box-shadow:none}
+.rec{width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:radial-gradient(#e11 55%,#0000 57%);left:8px;top:45%;pointer-events:auto}
+.zm{right:8px;top:48%;display:flex;gap:8px;align-items:center;border-radius:22px;padding:4px 8px;pointer-events:auto}
+.zm button{width:28px;height:28px;border-radius:50%;border:1px solid #fff6;background:#fff3;color:#fff}
+.hb{pointer-events:auto;bottom:4px;border-radius:14px;padding:5px 10px;font-size:11px;font-weight:700}
+.cross{left:50%;top:50%;width:30px;height:30px;margin:-15px;border:1px solid #f55;border-radius:6px;opacity:.8}
+.blink{animation:b 1s infinite}@keyframes b{50%{opacity:.2}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="stage">
+  <canvas id="c"></canvas>
+  <div class="hud">CHAPPIE<small>UNIT ROBOTIK · 3D</small></div>
+  <div id="fps"><span id="fv">FPS 60</span><div id="bar"><i></i></div></div>
+  <div id="state">SIAGA</div>
+  <div id="side">
+   <button class="rb" id="bFull" title="Layar penuh">⛶</button>
+   <button class="rb on" id="bVoice" title="Suara">🔊</button>
+   <button class="rb" id="bSpin" title="Putar otomatis">⚙</button>
+   <button class="rb" id="bGrid" title="Grid lantai">▦</button>
+   <button class="rb" id="bDemo" title="Demo">🚀</button>
+   <button class="rb" id="bKey" title="API key AI">🔑</button>
+  </div>
+  <div id="cam"><div class="cw">
+   <div class="ch"><span id="ct">KAMERA BELAKANG</span><button id="cx">✕</button></div>
+   <div class="vf"><video id="vid" autoplay playsinline muted></video>
+    <canvas id="ovc" style="position:absolute;inset:0;pointer-events:none;transform-origin:center"></canvas>
+    <div class="ov">
+     <span class="pill" style="left:34px;top:10px">LIVE</span><i class="blink" style="left:10px;top:12px;width:12px;height:12px;border-radius:50%;background:#e11"></i>
+     <span id="tc" style="left:10px;top:34px;font-size:15px;color:#fff">00:00:00</span>
+     <span class="pill" style="right:10px;top:10px">FHD</span>
+     <span class="cross"></span>
+     <button id="dt" class="hb" style="left:6px">🎯 Deteksi: MATI</button>
+     <button id="ai" class="hb" style="left:120px">🔍 Scan AI</button><button id="au" class="hb" style="left:214px">Auto: MATI</button>
+     <button class="rec" id="snap" title="Ambil foto"></button>
+     <div class="zm"><button id="zo">−</button><span id="zv">1.0×</span><button id="zi">+</button></div>
+     <span style="left:10px;bottom:30px;color:#fff">ISO 100 · F. 3.2</span>
+     <span class="pill" style="right:10px;bottom:30px">RAW</span>
+    </div>
+   </div></div></div>
+ </div>
+ <div id="panel">
+  <div id="tabs"><button data-t="g">GERAKAN</button><button data-t="k">KAMERA</button><button data-t="c" class="on">🤖 CHAT AI</button><button data-t="s">SKIN</button></div>
+  <div class="pane" id="p-g"><div class="grid">
+   <button data-a="siaga">🧍 Siaga</button><button data-a="menari">💃 Menari</button><button data-a="hormat">🫡 Hormat</button>
+   <button data-a="melambai">👋 Melambai</button><button data-a="jalan">🚶 Jalan</button><button data-a="angkat">🙌 Angkat Tangan</button></div></div>
+  <div class="pane" id="p-k"><div class="grid" style="grid-template-columns:1fr 1fr">
+   <button id="kb">📷 Kamera Belakang</button><button id="kd">🤳 Kamera Depan</button>
+   <button id="kf">🔍 Lihat Wajah</button><button id="kr">↩ Kamera Awal</button></div></div>
+  <div class="pane" id="p-s"><div class="sk">
+   <button style="background:#1d3b6e" data-s="1d3b6e"></button><button style="background:#8a1f1f" data-s="8a1f1f"></button>
+   <button style="background:#1f6e3b" data-s="1f6e3b"></button><button style="background:#b8892a" data-s="b8892a"></button>
+   <button style="background:#2a2a2e" data-s="2a2a2e"></button></div></div>
+  <div class="pane on" id="p-c"><div id="log"></div>
+   <div id="row"><input id="inp" placeholder="Ketik perintah…" autocomplete="off"><button id="go">➤</button></div></div>
+ </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// ---------- 3D ----------
+const st=$('#stage'),cv=$('#c');
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,100);
+sc.add(new THREE.AmbientLight(0x6688aa,.9));
+const l1=new THREE.PointLight(0x2fd0ff,1.6,30);l1.position.set(-4,4,5);sc.add(l1);
+const l2=new THREE.PointLight(0xffa51f,1.4,30);l2.position.set(4,3,4);sc.add(l2);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.6,roughness:.4},o));
+const body=M(0x1d3b6e),dark=M(0x14171f,{metalness:.8}),orange=M(0xff7a1a),glowC=M(0x2fd0ff,{emissive:0x2fd0ff,emissiveIntensity:1.5}),glowO=M(0xffb030,{emissive:0xff8a10,emissiveIntensity:1.8});
+const bx=(w,h,d,m,x=0,y=0,z=0,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||sc).add(o);return o};
+// stage
+const plat=new THREE.Mesh(new THREE.CylinderGeometry(3,3.2,.3,48),M(0x0c1a2c));plat.position.y=-.15;sc.add(plat);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(3,.05,8,64),glowC);ring.rotation.x=Math.PI/2;sc.add(ring);
+const ring2=ring.clone();ring2.scale.set(.6,.6,.6);sc.add(ring2);
+for(let i=-4;i<=4;i++){bx(.12,9,.12,i%2?glowO:glowC,i*1.3,3.5,-5)}
+bx(14,.2,.2,glowO,0,3.2,-5);bx(14,.2,.2,glowC,0,1.2,-5);bx(16,9,.2,M(0x0a0f1a),0,3,-5.3);
+[[-2.6,.45,-1.2],[2.8,.45,-2]].forEach(p=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.9,20),orange);b.position.set(...p);sc.add(b)});
+const grid=new THREE.GridHelper(14,28,0x2fd0ff,0x15405a);grid.visible=false;sc.add(grid);
+// robot
+let talkUntil=0;
+const R=new THREE.Group();sc.add(R);
+const steel=M(0x9aa5b4,{metalness:.8,roughness:.3}),rub=M(0x0d0f13,{metalness:.2,roughness:.85}),eyeM=M(0x111111,{emissive:0xffb030,emissiveIntensity:2.4});
+const cy=(rt,rb,h,m,x=0,y=0,z=0,p=R,sg=16)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,sg),m);o.position.set(x,y,z);p.add(o);return o};
+const sp=(r,m,x=0,y=0,z=0,p=R)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);p.add(o);return o};
+const torso=new THREE.Group();torso.position.y=1.5;R.add(torso);
+bx(.86,.3,.5,dark,0,.05,0,torso);cy(.2,.2,.95,rub,0,.05,0,torso).rotation.z=Math.PI/2;
+for(let i=0;i<4;i++)cy(.3,.3,.07,i%2?rub:steel,0,.3+i*.1,0,torso,12);
+bx(1.05,.8,.62,body,0,.95,0,torso);bx(.86,.46,.1,steel,0,1.02,.33,torso);bx(1.08,.1,.64,orange,0,.6,0,torso);bx(.6,.6,.22,dark,0,1,-.42,torso);
+for(let i=0;i<3;i++)bx(.9,.035,.04,dark,0,.8+i*.14,.39,torso);
+const core=sp(.1,glowO,0,1.0,.4,torso);
+cy(.1,.12,.3,rub,0,1.5,0,torso,10);cy(.13,.13,.04,steel,0,1.42,0,torso,10);
+[-1,1].forEach(s=>{sp(.2,body,s*.7,1.28,0,torso).scale.set(1,.8,1.1);cy(.17,.17,.06,steel,s*.7,1.28,0,torso).rotation.z=Math.PI/2});
+const head=new THREE.Group();head.position.y=1.85;torso.add(head);
+bx(.46,.52,.44,body,0,0,0,head);bx(.38,.32,.05,dark,0,.02,.23,head);bx(.4,.06,.46,steel,0,.28,0,head);
+const eyes=[-1,1].map(s=>bx(.075,.08,.03,eyeM,s*.09,.07,.26,head));const mouth=bx(.2,.025,.03,eyeM,0,-.07,.26,head);
+[-1,1].forEach(s=>cy(.09,.09,.06,steel,s*.26,0,0,head).rotation.z=Math.PI/2);
+const ants=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.13,.3,-.02);head.add(p);cy(.014,.014,.55,dark,0,.27,0,p,6);sp(.03,glowC,0,.55,0,p);return{p,s}});
+const limb=(par,x,y,L,t,hand)=>{const g=new THREE.Group();g.position.set(x,y,0);par.add(g);
+ sp(t*.95,dark,0,0,0,g);cy(t*.6,t*.5,L*.9,steel,0,-L/2,0,g,12);cy(t*.14,t*.14,L*.8,dark,t*.65,-L/2,t*.45,g,6);
+ const f=new THREE.Group();f.position.y=-L;g.add(f);sp(t*.7,dark,0,0,0,f);cy(t*.58,t*.42,L*.9,body,0,-L/2,0,f,12);cy(t*.64,t*.64,L*.22,orange,0,-L*.6,0,f,12);
+ if(hand){bx(.14,.12,.08,dark,0,-L-.04,0,f);for(let i=-1.5;i<=1.5;i++)bx(.024,.11,.03,steel,i*.034,-L-.14,0,f)}
+ return{g,f}};
+const arm={R:limb(torso,.72,1.28,.6,.15,true),L:limb(torso,-.72,1.28,.6,.15,true)};
+const leg={R:limb(R,.3,1.5,.72,.24),L:limb(R,-.3,1.5,.72,.24)};
+[leg.R,leg.L].forEach(l=>{bx(.34,.14,.56,dark,0,-.78,.1,l.f);bx(.36,.05,.58,steel,0,-.86,.1,l.f)});
+// pose
+const P0={aR:.12,aL:.12,fR:.1,fL:.1,xR:0,xL:0,lR:0,lL:0,kR:0,kL:0,ry:0,y:0,hy:0};
+let cur={...P0},mode='siaga',t0=0;
+const poses={
+ siaga:t=>({y:Math.sin(t*2)*.015}),
+ menari:t=>({aR:2.3+Math.sin(t*6)*.5,aL:2.3+Math.cos(t*6)*.5,fR:Math.sin(t*6)*.5,fL:Math.cos(t*6)*.5,ry:Math.sin(t*3)*.5,y:Math.abs(Math.sin(t*6))*.12,lR:Math.sin(t*6)*.3,lL:-Math.sin(t*6)*.3,kR:.3,kL:.3,hy:Math.sin(t*3)*.4}),
+ hormat:t=>({aR:1.2,fR:2.4,xR:0,y:-.02,hy:0}),
+ melambai:t=>({aR:2.6,fR:.4+Math.sin(t*9)*.6,hy:Math.sin(t*2)*.2}),
+ jalan:t=>{const s=Math.sin(t*4);return{lR:-s*.6,lL:s*.6,kR:Math.max(0,s)*.8,kL:Math.max(0,-s)*.8,xR:s*.5,xL:-s*.5,y:Math.abs(s)*.05,ry:s*.1}},
+ angkat:t=>({aR:3,aL:3,fR:0,fL:0,y:Math.sin(t*3)*.03})
+};
+const labels={siaga:'SIAGA',menari:'MENARI',hormat:'HORMAT',melambai:'MELAMBAI',jalan:'BERJALAN',angkat:'SIAGA PENUH'};
+function act(a){mode=a;$('#state').textContent=labels[a]||'SIAGA';$$('#p-g button').forEach(b=>b.classList.toggle('on',b.dataset.a==a))}
+// camera view
+let view='base',autoSpin=false,spin=0;
+const V={base:{p:[0,2.2,8.4],l:[0,.7,0]},face:{p:[0,3.5,2.7],l:[0,2.75,0]}};
+const cp=new THREE.Vector3(...V.base.p),cl=new THREE.Vector3(...V.base.l);
+function size(){const w=st.clientWidth,h=st.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',size);new ResizeObserver(size).observe(st);size();
+let last=performance.now(),fc=0,fa=0;
+function loop(now){requestAnimationFrame(loop);const dt=(now-last)/1000;last=now;const t=now/1000;
+ fa+=dt;fc++;if(fa>.5){$('#fv').textContent='FPS '+Math.round(fc/fa);fc=0;fa=0}
+ const tg=Object.assign({},P0,poses[mode](t));for(const k in tg)cur[k]+=(tg[k]-cur[k])*Math.min(1,dt*8);
+ arm.R.g.rotation.z=cur.aR;arm.L.g.rotation.z=-cur.aL;arm.R.f.rotation.z=cur.fR;arm.L.f.rotation.z=-cur.fL;
+ arm.R.g.rotation.x=cur.xR;arm.L.g.rotation.x=cur.xL;leg.R.g.rotation.x=cur.lR;leg.L.g.rotation.x=cur.lL;
+ leg.R.f.rotation.x=cur.kR;leg.L.f.rotation.x=cur.kL;torso.rotation.y=cur.ry;head.rotation.y=cur.hy;R.position.y=cur.y;
+ core.scale.setScalar(1+Math.sin(t*4)*.15);ants.forEach((a,i)=>a.p.rotation.z=-a.s*(.3+Math.sin(t*3+i)*.07));eyes.forEach(e=>e.scale.y=t%4<.12?.1:1);mouth.scale.y=Date.now()<talkUntil?1+Math.abs(Math.sin(t*18))*3:1;ring.material.emissiveIntensity=1.2+Math.sin(t*2)*.4;
+ if(autoSpin)spin+=dt*.5;R.rotation.y=spin;
+ const v=V[view];cp.lerp(new THREE.Vector3(...v.p),.06);cl.lerp(new THREE.Vector3(...v.l),.06);cam.position.copy(cp);cam.lookAt(cl);
+ ren.render(sc,cam)}
+requestAnimationFrame(loop);
+// ---------- UI ----------
+$$('#tabs button').forEach(b=>b.onclick=()=>{$$('#tabs button').forEach(x=>x.classList.toggle('on',x==b));$$('.pane').forEach(p=>p.classList.toggle('on',p.id=='p-'+b.dataset.t))});
+$$('#p-g button').forEach(b=>b.onclick=()=>{act(b.dataset.a);say(`Siap! Mode ${labels[b.dataset.a].toLowerCase()} aktif.`,1)});
+$$('.sk button').forEach(b=>b.onclick=()=>{body.color.set('#'+b.dataset.s)});
+const tog=(el,f)=>el.onclick=()=>f(el.classList.toggle('on'));
+let voice=true;tog($('#bVoice'),v=>voice=v);tog($('#bSpin'),v=>autoSpin=v);tog($('#bGrid'),v=>grid.visible=v);
+$('#bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+let demoT=[];$('#bDemo').onclick=()=>{demoT.forEach(clearTimeout);demoT=[];[['menari',0],['hormat',4000],['melambai',7000],['siaga',10000]].forEach(([a,d])=>demoT.push(setTimeout(()=>act(a),d)))};
+$('#kf').onclick=()=>{view='face';say('Mendekatkan wajah ke kamera…')};$('#kr').onclick=()=>{view='base'};
+// ---------- Chat ----------
+const log=$('#log');
+function add(c,txt,who){const d=document.createElement('div');d.className='m '+c;if(who){const b=document.createElement('b');b.textContent=who;d.appendChild(b)}d.appendChild(document.createTextNode(txt));log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function say(txt,quiet){talkUntil=Date.now()+txt.length*70;add('','' +txt,'CHAPPIE');if(voice&&!quiet&&'speechSynthesis' in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='id-ID';speechSynthesis.speak(u)}catch(e){}}}
+say('Halo! Aku Chappie. Tanyakan apa saja atau beri aku perintah, misalnya “ayo menari”, “hormat”, atau “lihat wajahmu dari dekat”.',1);
+const has=(s,...k)=>k.some(x=>s.includes(x));
+function handle(q){const s=q.toLowerCase();
+ if(has(s,'tutup kamera','matikan kamera')){closeCam();return'Kamera dimatikan.'}
+ if(has(s,'kamera belakang')){openCam('environment');return'Kamera belakang menyala.'}
+ if(has(s,'kamera depan','selfie')){openCam('user');return'Kamera depan menyala.'}
+ if(has(s,'deteksi','benda apa','lihat apa')){openCam('environment').then(()=>{startDet();setTimeout(scanAI,2500)});return'Menyiapkan deteksi objek…'}
+ if(has(s,'menari','dansa','joget')){act('menari');return'Siap! Mari menari!'}
+ if(has(s,'hormat','salut')){act('hormat');return'Siap, hormat!'}
+ if(has(s,'lambai','halo','hai','hello')){act('melambai');return'Halo juga! Senang bertemu denganmu.'}
+ if(has(s,'jalan','berjalan','maju')){act('jalan');return'Berjalan di tempat…'}
+ if(has(s,'angkat','tangan'))return act('angkat'),'Tangan terangkat!';
+ if(has(s,'siaga','diam','berhenti','stop')){act('siaga');view='base';return'Kembali siaga.'}
+ if(has(s,'wajah','dekat')){view='face';return'Memperbesar tampilan wajahku…'}
+ if(has(s,'jauh','mundur','semua')){view='base';return'Kembali ke tampilan penuh.'}
+ const c={merah:'8a1f1f',biru:'1d3b6e',hijau:'1f6e3b',emas:'b8892a',hitam:'2a2a2e'};
+ for(const k in c)if(s.includes(k)){body.color.set('#'+c[k]);return`Warna tubuh diganti ke ${k}.`}
+ if(has(s,'nama','siapa'))return'Namaku Chappie, unit robotik 3D. Aku bisa bergerak, menari, dan membuka kamera.';
+ if(has(s,'apa kabar'))return'Semua sistem normal. Energi 85%.';
+ return'Aku belum paham. Coba: “ayo menari”, “hormat”, “melambai”, “jalan”, “buka kamera belakang”, atau “skin merah”.'}
+let hist=[],busy=false,failed=0;
+const SYS=`Kamu adalah Chappie, robot 3D yang ramah dan sedikit jenaka. Balas selalu dalam bahasa Indonesia, singkat (maksimal 2 kalimat). Kamu bisa menggerakkan tubuhmu. Balas HANYA dengan JSON tanpa markdown: {"reply":"teks","action":"siaga|menari|hormat|melambai|jalan|angkat|null","view":"base|face|null","skin":"merah|biru|hijau|emas|hitam|null","camera":"environment|user|detect|close|null"}. Isi action/view/skin/camera hanya jika pengguna memintanya atau jelas cocok dengan percakapan, selain itu null. Kamu bisa mendeteksi objek lewat kamera; jika pengguna memintanya, isi camera dengan \"detect\".`;
+const SK={merah:'8a1f1f',biru:'1d3b6e',hijau:'1f6e3b',emas:'b8892a',hitam:'2a2a2e'};
+function applyAI(o){if(o.action&&poses[o.action])act(o.action);if(o.view&&V[o.view])view=o.view;if(SK[o.skin])body.color.set('#'+SK[o.skin]);
+ if(o.camera=='close')closeCam();else if(o.camera=='detect')openCam('environment').then(()=>{startDet();setTimeout(scanAI,2500)});else if(o.camera=='environment'||o.camera=='user')openCam(o.camera)}
+// AI: Pollinations. Tanpa key -> text.pollinations.ai ; dengan key -> gen.pollinations.ai
+const getKey=()=>{try{return localStorage.getItem('pk')||''}catch(e){return''}};
+async function askAI(msgs){const k=getKey();
+ const url=k?'https://gen.pollinations.ai/v1/chat/completions':'https://text.pollinations.ai/openai';
+ const h={'Content-Type':'application/json'};if(k)h.Authorization='Bearer '+k;
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+ try{const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify({model:'openai',messages:msgs,temperature:.8}),signal:ctl.signal});
+  if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return j.choices[0].message.content}
+ finally{clearTimeout(to)}}
+async function send(){const q=$('#inp').value.trim();if(!q||busy)return;$('#inp').value='';add('u',q);const n=add('n','Mengetik…');busy=true;
+ try{const msgs=[{role:'system',content:SYS},...hist.slice(-8),{role:'user',content:q}];
+  const txt=await askAI(msgs);
+  let o;try{o=JSON.parse(txt.match(/\{[\s\S]*\}/)[0])}catch(e){o={reply:txt}}
+  n.remove();applyAI(o);const rp=String(o.reply||'…');say(rp);hist.push({role:'user',content:q},{role:'assistant',content:rp})}
+ catch(e){n.remove();say(handle(q));if(!failed++)add('n','AI online tidak bisa dihubungi, memakai mode perintah. Tekan 🔑 untuk memasukkan API key Pollinations.')}
+ busy=false}
+$('#bKey').onclick=()=>{const k=prompt('Tempel API key Pollinations (kosongkan untuk mode tanpa key):',getKey());if(k===null)return;try{k.trim()?localStorage.setItem('pk',k.trim()):localStorage.removeItem('pk')}catch(e){}failed=0}
+$('#go').onclick=send;$('#inp').addEventListener('keydown',e=>{if(e.key=='Enter')send()});
+// ---------- Kamera ----------
+let stream=null,ti=null,t0c=0,zoom=1;
+async function openCam(face){closeCam();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:face},audio:false});
+ $('#vid').srcObject=stream;$('#ct').textContent=face=='user'?'KAMERA DEPAN':'KAMERA BELAKANG';$('#cam').classList.add('on');zoom=1;setZ();
+ t0c=Date.now();ti=setInterval(()=>{const e=Date.now()-t0c,p=n=>String(n).padStart(2,'0');$('#tc').textContent=`${p(Math.floor(e/60000))}:${p(Math.floor(e/1000)%60)}:${p(Math.floor(e%1000/33))}`},60)}
+ catch(e){say('Kamera tidak bisa dibuka. Pastikan izin kamera diberikan dan halaman dibuka lewat HTTPS.')}}
+function closeCam(){stopDet();stopAuto();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;clearInterval(ti);$('#cam').classList.remove('on')}
+const setZ=()=>{$('#ovc').style.transform=`scale(${zoom})`;$('#vid').style.transform=`scale(${zoom})`;$('#zv').textContent=zoom.toFixed(1)+'×'};
+$('#zi').onclick=()=>{zoom=Math.min(5,zoom+.5);setZ()};$('#zo').onclick=()=>{zoom=Math.max(1,zoom-.5);setZ()};
+$('#cx').onclick=closeCam;$('#kb').onclick=()=>{openCam('environment');say('Kamera belakang menyala.',1)};$('#kd').onclick=()=>{openCam('user');say('Kamera depan menyala.',1)};
+$('#snap').onclick=()=>{const v=$('#vid');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+ const a=document.createElement('a');a.href=c.toDataURL('image/jpeg',.9);a.download='chappie-foto.jpg';a.click()};
+
+// ---------- Deteksi objek + suara (TensorFlow.js COCO-SSD) ----------
+let det=null,detOn=false,detTimer=null,lastSeen={};
+const ID={cup:'gelas','wine glass':'gelas anggur',bottle:'botol','cell phone':'ponsel',person:'orang',laptop:'laptop',book:'buku',chair:'kursi',keyboard:'keyboard',mouse:'mouse',tv:'televisi',remote:'remote',scissors:'gunting',clock:'jam',vase:'vas',bowl:'mangkuk',banana:'pisang',apple:'apel',orange:'jeruk',couch:'sofa',bed:'kasur','dining table':'meja',backpack:'tas ransel',handbag:'tas',umbrella:'payung',spoon:'sendok',fork:'garpu',knife:'pisau',cat:'kucing',dog:'anjing',toothbrush:'sikat gigi','teddy bear':'boneka','potted plant':'tanaman'};
+const loadScript=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no(new Error(u));document.head.appendChild(e)});
+async function loadDet(){if(det)return;
+ await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+ await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+ det=await cocoSsd.load({base:'mobilenet_v2'})}
+async function startDet(){if(detOn||!stream)return;detOn=true;$('#dt').textContent='🎯 Memuat model…';
+ try{await loadDet()}catch(e){detOn=false;$('#dt').textContent='🎯 Deteksi: MATI';say('Model deteksi gagal dimuat. Pastikan internet aktif.');return}
+ if(!detOn||!stream)return;$('#dt').textContent='🎯 Deteksi: NYALA';say('Deteksi objek aktif. Arahkan kamera ke benda di sekitarmu.');detLoop()}
+function stopDet(){detOn=false;clearTimeout(detTimer);lastSeen={};const c=$('#ovc');c.getContext('2d').clearRect(0,0,c.width,c.height);$('#dt').textContent='🎯 Deteksi: MATI'}
+async function detLoop(){if(!detOn||!stream)return;const v=$('#vid');
+ if(v.videoWidth){try{const ps=(await det.detect(v)).filter(p=>p.score>.45);drawBoxes(ps,v);announce(ps)}catch(e){}}
+ detTimer=setTimeout(detLoop,400)}
+function drawBoxes(ps,v){const c=$('#ovc'),W=c.parentElement.clientWidth,H=c.parentElement.clientHeight;c.width=W;c.height=H;
+ const k=Math.max(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*k)/2,oy=(H-v.videoHeight*k)/2,x=c.getContext('2d');
+ x.lineWidth=2;x.font='bold 13px sans-serif';
+ if(Date.now()-aiT<9000)aiBoxes.forEach(o=>{if(!o.b)return;const[a,b,w,h]=o.b,X=a*v.videoWidth*k+ox,Y=b*v.videoHeight*k+oy,t=o.n;x.setLineDash([6,4]);x.strokeStyle='#ffb347';x.strokeRect(X,Y,w*v.videoWidth*k,h*v.videoHeight*k);x.setLineDash([]);x.fillStyle='#ffb347';x.fillRect(X,Y-18,x.measureText(t).width+8,18);x.fillStyle='#210';x.fillText(t,X+4,Y-5)});
+ ps.forEach(p=>{const[a,b,w,h]=p.bbox,X=a*k+ox,Y=b*k+oy,t=(ID[p.class]||p.class)+' '+Math.round(p.score*100)+'%';
+  x.strokeStyle='#2fd0ff';x.strokeRect(X,Y,w*k,h*k);x.fillStyle='#2fd0ff';x.fillRect(X,Y-18,x.measureText(t).width+8,18);x.fillStyle='#012';x.fillText(t,X+4,Y-5)})}
+function announce(ps){const now=Date.now(),fresh=[];
+ ps.forEach(p=>{const n=ID[p.class]||p.class,pv=lastSeen[n];if((!pv||now-pv>3000)&&!fresh.includes(n))fresh.push(n);lastSeen[n]=now});
+ if(fresh.length)say('Aku melihat '+fresh.join(' dan ')+'.')}
+$('#dt').onclick=()=>detOn?stopDet():startDet();
+
+// ---------- Scan AI (vision): mengenali benda apa pun ----------
+let scanning=false,autoT=null,aiBoxes=[],aiT=0;
+function frame(){const v=$('#vid'),w=Math.min(640,v.videoWidth),h=Math.round(w*v.videoHeight/v.videoWidth),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);return c.toDataURL('image/jpeg',.7)}
+async function scanAI(){const v=$('#vid');if(scanning||!stream||!v.videoWidth)return;const k=getKey();
+ if(!k){say('Scan AI butuh API key. Tekan tombol 🔑 dulu.');return}
+ scanning=true;$('#ai').textContent='🔍 Memindai…';
+ try{const body={model:'openai',temperature:.2,messages:[{role:'user',content:[{type:'text',text:'Sebutkan SEMUA benda yang terlihat jelas di gambar ini (misalnya charger, kipas angin, kabel, remote, botol, gelas, meja). Pakai nama bahasa Indonesia yang singkat. Balas HANYA JSON tanpa markdown: {"objek":[{"nama":"...","box":[x,y,lebar,tinggi]}]} dengan box berupa perkiraan posisi skala 0 sampai 1 dari pojok kiri atas gambar. Maksimal 12 objek.'},{type:'image_url',image_url:{url:frame()}}]}]};
+  const r=await fetch('https://gen.pollinations.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);const j=await r.json();const o=JSON.parse(j.choices[0].message.content.match(/\{[\s\S]*\}/)[0]);
+  aiBoxes=(o.objek||[]).slice(0,12).map(a=>({n:String(a.nama||'').slice(0,30),b:Array.isArray(a.box)&&a.box.length==4?a.box.map(Number):null})).filter(a=>a.n);aiT=Date.now();
+  if(!detOn)drawBoxes([],v);setTimeout(()=>{if(!detOn)drawBoxes([],v)},9100);
+  const now=Date.now(),fresh=aiBoxes.map(a=>a.n).filter(n=>{const pv=lastSeen[n];lastSeen[n]=now;return!pv||now-pv>20000});
+  say(fresh.length?'Aku melihat '+fresh.join(', ')+'.':aiBoxes.length?'Bendanya masih sama.':'Aku tidak melihat benda yang jelas.')}
+ catch(e){say('Scan AI gagal. Cek saldo Pollinations atau koneksi.')}
+ scanning=false;$('#ai').textContent='🔍 Scan AI'}
+function stopAuto(){clearInterval(autoT);autoT=null;aiBoxes=[];$('#au').textContent='Auto: MATI'}
+$('#ai').onclick=scanAI;$('#au').onclick=()=>{if(autoT)return stopAuto();$('#au').textContent='Auto: 8 dtk';scanAI();autoT=setInterval(scanAI,8000)};
+</script>
+</body>
+</html>
